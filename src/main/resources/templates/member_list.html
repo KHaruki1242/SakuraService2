@@ -5,82 +5,95 @@
     <title>櫻坂46 メンバー一覧</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
     <style>
-        body {
-            background-color: #fcf8f9; /* ほんのりサクラ色 */
-            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif;
+        body { background-color: #fcf8f9; font-family: 'Hiragino Kaku Gothic ProN', sans-serif; }
+        .gen-section {
+            border-left: 5px solid #ee82ee;
+            padding-left: 15px;
+            margin-top: 50px;
+            margin-bottom: 25px;
+            color: #333;
+            font-weight: bold;
+            width: 100%; /* 横いっぱいに広げて改行させる */
         }
-        .sakura-pink { color: #ee82ee; }
+        .member-card { border: none; border-radius: 15px; transition: 0.3s; }
+        .member-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+        .member-img { height: 280px; object-fit: cover; border-radius: 15px 15px 0 0; }
         
-        /* カードのデザイン */
-        .member-card {
-            border: none;
-            border-radius: 15px;
-            overflow: hidden;
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-            background: white;
-        }
-        .member-card:hover {
-            transform: translateY(-8px);
-            box-shadow: 0 10px 20px rgba(238, 130, 238, 0.2);
-        }
-        
-        /* 画像のトリミング設定 */
-        .member-img {
-            width: 100%;
-            height: 300px;
-            object-fit: cover; /* 画像の比率を保ったまま枠に収める */
-            object-position: top; /* 顔が見えるよう上部を優先 */
-        }
-        
-        /* 期生バッジの色分け */
-        .badge-gen {
-            font-size: 0.8rem;
-            padding: 0.5em 1em;
-            margin-bottom: 10px;
-        }
-        .gen-2 { background-color: #f06292; } /* 2期：濃いピンク */
-        .gen-3 { background-color: #ba68c8; } /* 3期：パープルピンク */
-        .gen-4 { background-color: #64b5f6; } /* 4期：フレッシュな青 */
-        
-        .header-title {
-            border-bottom: 3px solid #ee82ee;
-            display: inline-block;
-            padding-bottom: 5px;
-        }
+        /* 絞り込みボタンのスタイル */
+        .filter-btn { margin-right: 10px; border-radius: 20px; }
     </style>
 </head>
 <body class="container py-5">
 
-	<div class="d-flex justify-content-between align-items-center mb-5">
-	    <h1 class="header-title fw-bold text-dark">🌸 櫻坂46 メンバー</h1>
-	    <a href="/songs" class="btn btn-outline-secondary">
-	        <i class="bi bi-music-note-list"></i> 楽曲一覧
-	    </a>
-	</div>
-
-    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
-        
-        <div class="col" th:each="m : ${members}">
-            <div class="card h-100 member-card shadow-sm">
-                
-                <img th:src="${m['IMAGE_PATH']}" class="card-img-top member-img" alt="Member Photo">
-                
-                <div class="card-body text-center">
-                    <span class="badge rounded-pill badge-gen" 
-                          th:classappend="${m['GENERATION'] == 2 ? 'gen-2' : (m['GENERATION'] == 3 ? 'gen-3' : 'gen-4')}"
-                          th:text="${m['GENERATION']} + '期生'">
-                    </span>
-                    
-                    <h5 class="card-title fw-bold mt-2" th:text="${m['MEMBER_NAME']}"></h5>
-                </div>
-                
-            </div>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="fw-bold">🌸 櫻坂46 Members</h1>
+        <div>
+            <a href="/songs" class="btn btn-outline-secondary me-2">楽曲一覧へ</a>
         </div>
-        
     </div>
 
-    <footer class="mt-5 text-center text-muted">
-        <hr>
+    <div class="mb-4 text-center">
+        <button class="btn btn-outline-dark filter-btn" onclick="filterGen('all')">全員</button>
+        <button class="btn btn-outline-danger filter-btn" onclick="filterGen('2')">2期生</button>
+        <button class="btn btn-outline-warning filter-btn" onclick="filterGen('3')">3期生</button>
+        <button class="btn btn-outline-primary filter-btn" onclick="filterGen('4')">4期生</button>
+    </div>
+
+    <div class="row g-4" id="member-container">
+        <th:block th:each="m, stat : ${members}">
+            
+            <div th:if="${stat.first || m['GENERATION'] != members[stat.index - 1]['GENERATION']}" 
+                 class="col-12 gen-group" th:attrappend="data-gen=${m['GENERATION']}">
+                <h2 class="gen-section" th:text="${m['GENERATION']} + '期生'"></h2>
+            </div>
+
+            <div class="col-12 col-sm-6 col-md-4 col-lg-3 member-item" th:attrappend="data-gen=${m['GENERATION']}">
+                <div class="card h-100 member-card shadow-sm">
+                    <img th:src="${m['IMAGE_PATH']}" class="card-img-top member-img" alt="member photo">
+
+					<div class="card-body text-center">
+					    <h5 class="card-title fw-bold mt-2" th:text="${m['MEMBER_NAME']}"></h5>		    
+					    <div class="text-start mt-3" style="font-size: 0.85rem; color: #666;">
+					        <div class="mb-1">出身地： <span th:text="${m['HOMETOWN']}"></span></div>
+					        <div class="mb-1">誕生日：<span th:text="${m['BIRTH_DATE']}"></span></div>
+					        <div class="mb-1">身長：<span th:text="${m['HEIGHT']}"></span></div> 
+							<div class="mb-1">星座：<span th:text="${m['ZODIAC']}"></span></div>
+					        <div class="mb-1">血液型：<span th:text="${m['BLOOD_TYPE']}"></span></div>
+					    </div>
+					</div>
+                </div>
+            </div>
+			
+
+
+        </th:block>
+    </div>
+
+
+    <script>
+        function filterGen(gen) {
+            const items = document.querySelectorAll('.member-item');
+            const groups = document.querySelectorAll('.gen-group');
+            
+            items.forEach(item => {
+                if (gen === 'all' || item.getAttribute('data-gen') === gen) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+
+            groups.forEach(group => {
+                if (gen === 'all' || group.getAttribute('data-gen') === gen) {
+                    group.style.display = 'block';
+                } else {
+                    group.style.display = 'none';
+                }
+            });
+        }
+    </script>
+
+    <footer class="mt-5 py-4 text-center text-muted">
         <p>© 2026 Sakurazaka46 Database Project</p>
     </footer>
 
