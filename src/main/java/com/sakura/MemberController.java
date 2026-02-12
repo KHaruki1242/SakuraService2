@@ -26,9 +26,8 @@ public class MemberController {
         
         // 基本となるSQL（必要なカラムをすべて指定）
         StringBuilder sql = new StringBuilder(
-            "SELECT member_name, generation, image_path, birth_date, zodiac, height, hometown, blood_type " +
-            "FROM members WHERE image_path IS NOT NULL"
-        );
+        	    "SELECT member_name, generation, image_path, birth_date, zodiac, height, hometown, blood_type, is_favorite " + // ←ここにis_favoriteが必要！
+        	    "FROM members WHERE image_path IS NOT NULL");
         
         // 1. 絞り込み条件（期生指定がある場合）
         if (filterGen != null) {
@@ -63,6 +62,19 @@ public class MemberController {
         
         model.addAttribute("members", members);
         return "member_list";
+    }
+    
+    @GetMapping("/favorite")
+    public String toggleFavorite(
+            @RequestParam("name") String name, 
+            @RequestParam(name = "sort", defaultValue = "gen") String sort) {
+        
+    	// CASE文で確実に 1 と 0 を入れ替える
+    	String sql = "UPDATE members SET is_favorite = CASE WHEN is_favorite = 1 THEN 0 ELSE 1 END WHERE member_name = ?";
+        jdbcTemplate.update(sql, name);
+        
+        // ⚠️ ここが重要！ redirect:/members になっていたら、membersを消して / だけにする
+        return "redirect:/?sort=" + sort;
     }
 }
 

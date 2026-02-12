@@ -58,7 +58,17 @@
             <div class="col-6 col-md-4 col-lg-3">
                 <div class="card h-100 member-card shadow-sm">
                     <img th:src="${m['image_path']}" class="card-img-top member-img" alt="Photo">
-                    <div class="card-body p-3">
+					
+					<div class="card-body p-3">
+						<div class="text-end mb-2">
+							<a th:href="@{/favorite(name=${m['member_name']}, sort=${param.sort})}" 
+							   class="btn btn-sm" 
+							   th:classappend="${(m['is_favorite'] != null && m['is_favorite'].toString() == 'true') || (m['IS_FAVORITE'] != null && m['IS_FAVORITE'].toString() == 'true') || (m['is_favorite'] != null && m['is_favorite'].toString() == '1') || (m['IS_FAVORITE'] != null && m['IS_FAVORITE'].toString() == '1') ? 'btn-danger' : 'btn-outline-secondary'}"
+							   style="border-radius: 50%; width: 35px; height: 35px; padding: 5px 0;">
+							    <span th:text="${(m['is_favorite'] != null && m['is_favorite'].toString() == 'true') || (m['IS_FAVORITE'] != null && m['IS_FAVORITE'].toString() == 'true') || (m['is_favorite'] != null && m['is_favorite'].toString() == '1') || (m['IS_FAVORITE'] != null && m['IS_FAVORITE'].toString() == '1') ? '🌸' : '☆'}"></span>
+							</a>
+						</div>
+						
                         <h6 class="fw-bold mb-3 text-center" th:text="${m['member_name']}"></h6>
                         
                         <div class="row g-2 text-start">
