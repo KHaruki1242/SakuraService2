@@ -12,6 +12,19 @@
         .btn-youtube { background-color: #FF0000; color: white; font-weight: bold; border-radius: 20px; transition: 0.3s; }
         .btn-youtube:hover { background-color: #cc0000; color: white; transform: scale(1.05); }
         .center-badge { background-color: #f8d7da; color: #721c24; padding: 5px 12px; border-radius: 15px; font-size: 0.9em; font-weight: bold; }
+		.link-hover:hover {
+		        color: #ee82ee !important; /* 櫻色 */
+		        text-decoration: underline !important;
+		    }
+		    /* 櫻色ボタンのカスタム */
+		    .btn-outline-sakura {
+		        color: #ee82ee;
+		        border-color: #ee82ee;
+		    }
+		    .btn-outline-sakura:hover {
+		        background-color: #ee82ee;
+		        color: white;
+		    }
     </style>
 </head>
 <body class="container mt-5">
@@ -41,21 +54,36 @@
 				    <td>
 				        <span class="badge rounded-pill bg-secondary" th:text="${song['SINGLE_NUMBER']} + 'th'"></span>
 				    </td>
-				    <td class="fw-bold" th:text="${song['TITLE']}"></td>
+				    
+				    <td class="fw-bold">
+				        <a th:href="@{/songs/detail(id=${song['ID']})}" 
+				           th:text="${song['TITLE']}" 
+				           class="text-decoration-none text-dark link-hover">
+				        </a>
+				    </td>
+
 				    <td>
 				        <span class="center-badge" th:text="${song['CENTER_NAME']}"></span>
 				    </td>
 				    <td th:text="${song['RELEASE_DATE']}"></td>
+				    
 				    <td class="text-center">
-				        <a th:if="${song['MV_URL']}" 
-				           th:href="${song['MV_URL']}" 
-				           target="_blank" 
-				           class="btn btn-youtube btn-sm px-3">
-				            ▶ MV
-				        </a>
-				        <span th:unless="${song['MV_URL']}" class="text-muted small">-</span>
+				        <div class="d-flex gap-2 justify-content-center">
+				            <a th:if="${song['MV_URL']}" 
+				               th:href="${song['MV_URL']}" 
+				               target="_blank" 
+				               class="btn btn-youtube btn-sm px-3">
+				                ▶ MV
+				            </a>
+				            
+				            <a th:href="@{/songs/detail(id=${song['ID']})}" 
+				               class="btn btn-outline-sakura btn-sm px-2">
+				                🌸 フォーメーション
+				            </a>
+				        </div>
 				    </td>
-				</tr>            </tbody>
+				</tr>
+           </tbody>
         </table>
     </div>
 
