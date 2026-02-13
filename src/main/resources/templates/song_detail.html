@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${song['title']} + ' - フォーメーション'"></title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <style>
+        body { background-color: #fcf8f9; font-family: 'Hiragino Kaku Gothic ProN', sans-serif; }
+        .formation-row { margin-bottom: 40px; }
+        .member-dot { width: 100px; text-align: center; margin: 10px; }
+        .member-img { 
+            width: 80px; height: 80px; object-fit: cover; border-radius: 50%;
+            border: 3px solid white; box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .center-member { border: 4px solid #ee82ee; } /* センターは櫻色で囲む */
+    </style>
+</head>
+<body class="container py-5 text-center">
+
+    <a href="/" class="btn btn-outline-secondary btn-sm mb-4">← メンバー一覧へ</a>
+    
+    <h1 class="fw-bold mb-2" th:text="${song['title']}"></h1>
+    <p class="text-muted mb-5" th:text="'発売日: ' + ${song['release_date']}"></p>
+
+    <div th:each="rowNum : ${#numbers.sequence(3, 1, -1)}" class="formation-row">
+        <h5 class="text-secondary mb-3" th:text="${rowNum} + '列目'"></h5>
+        <div class="d-flex justify-content-center flex-wrap">
+            <div th:each="m : ${formation}" th:if="${m['position_row'] == rowNum}" class="member-dot">
+                <img th:src="${m['image_path']}" class="member-img" 
+                     th:classappend="${m['is_center'] == true or m['IS_CENTER'] == true ? 'center-member' : ''}">
+                <div class="small fw-bold mt-2" th:text="${m['member_name']}"></div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

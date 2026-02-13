@@ -27,7 +27,8 @@ public class MemberController {
         // 基本となるSQL（必要なカラムをすべて指定）
         StringBuilder sql = new StringBuilder(
         	    "SELECT member_name, generation, image_path, birth_date, zodiac, height, hometown, blood_type, is_favorite " + // ←ここにis_favoriteが必要！
-        	    "FROM members WHERE image_path IS NOT NULL");
+        	    	    "FROM members WHERE image_path IS NOT NULL"
+        	    	);
         
         // 1. 絞り込み条件（期生指定がある場合）
         if (filterGen != null) {
