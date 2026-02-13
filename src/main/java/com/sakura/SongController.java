@@ -23,6 +23,30 @@ public class SongController {
     public String listSongs(Model model) {
         // DBから全楽曲を取得してモデルに追加
         model.addAttribute("songs", songService.getAllSongsWithMembers());
+        
+        String mainSql = "SELECT " +
+                "  id AS ID, " +
+                "  title AS TITLE, " +
+                "  single_number AS SINGLE_NUMBER, " +
+                "  center_name AS CENTER_NAME, " +
+                "  release_date AS RELEASE_DATE, " +
+                "  mv_url AS MV_URL " +
+                "FROM song_list WHERE parent_id IS NULL ORDER BY id ASC";
+
+//全曲（カップリング含む）を取得するSQL
+String allSql = "SELECT " +
+               "  id AS ID, " +
+               "  title AS TITLE, " +
+               "  center_name AS CENTER_NAME, " +
+               "  mv_url AS MV_URL, " +
+               "  parent_id AS PARENT_ID " +
+               "FROM song_list ORDER BY id ASC";
+
+List<Map<String, Object>> mainSongs = jdbcTemplate.queryForList(mainSql);
+List<Map<String, Object>> allSongs = jdbcTemplate.queryForList(allSql);
+
+model.addAttribute("mainSongs", mainSongs);
+model.addAttribute("allSongs", allSongs);
         return "song_list"; // これから作るhtmlファイル名
     }
     

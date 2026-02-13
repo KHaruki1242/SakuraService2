@@ -4,91 +4,107 @@
     <meta charset="UTF-8">
     <title>櫻坂46 楽曲一覧</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'Noto Sans JP', sans-serif; background-color: #fcf8f9; }
-        .sakura-title { color: #ee82ee; border-bottom: 3px solid #ee82ee; display: inline-block; }
-        .table-sakura { background-color: white; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
-        .btn-youtube { background-color: #FF0000; color: white; font-weight: bold; border-radius: 20px; transition: 0.3s; }
-        .btn-youtube:hover { background-color: #cc0000; color: white; transform: scale(1.05); }
-        .center-badge { background-color: #f8d7da; color: #721c24; padding: 5px 12px; border-radius: 15px; font-size: 0.9em; font-weight: bold; }
-		.link-hover:hover {
-		        color: #ee82ee !important; /* 櫻色 */
-		        text-decoration: underline !important;
-		    }
-		    /* 櫻色ボタンのカスタム */
-		    .btn-outline-sakura {
-		        color: #ee82ee;
-		        border-color: #ee82ee;
-		    }
-		    .btn-outline-sakura:hover {
-		        background-color: #ee82ee;
-		        color: white;
-		    }
+        .sakura-title { color: #ee82ee; }
+        .accordion-item { border: none; margin-bottom: 15px; border-radius: 12px !important; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .accordion-button { background-color: white; font-weight: bold; color: #333; }
+        .accordion-button:not(.collapsed) { background-color: #fff0f5; color: #ee82ee; box-shadow: none; }
+        .center-badge { background-color: #f8d7da; color: #721c24; padding: 4px 12px; border-radius: 15px; font-size: 0.85em; font-weight: bold; display: inline-block; min-width: 80px; }
+        .btn-youtube { background-color: #FF0000; color: white; font-weight: bold; border-radius: 20px; font-size: 0.8em; }
+        .btn-youtube:hover { background-color: #cc0000; color: white; }
+        .btn-outline-sakura { color: #ee82ee; border-color: #ee82ee; font-size: 0.8em; }
+        .btn-outline-sakura:hover { background-color: #ee82ee; color: white; }
+        .bg-sakura-light { background-color: #fff9fa; }
     </style>
 </head>
 <body class="container mt-5">
-	
-	<div class="d-flex justify-content-between align-items-center mb-4">
-	    <h1 class="fw-bold">🌸 櫻坂46 楽曲一覧</h1>
-	    <a href="/" class="btn btn-outline-primary shadow-sm">
-	        <i class="bi bi-people-fill"></i> メンバー一覧
-	    </a>
-	</div>
     
-    <div class="table-responsive table-sakura">
-        <table class="table table-hover align-middle mb-0">
-            <thead class="table-dark">
-                <tr>
-                    <th class="text-center">No.</th>
-                    <th>シングル</th>
-                    <th>タイトル</th>
-                    <th>センター</th>
-                    <th>発売日</th>
-                    <th class="text-center">YouTube</th>
-                </tr>
-            </thead>
-            <tbody>
-				<tr th:each="song : ${songs}">
-				    <td class="text-center text-muted" th:text="${song['ID']}"></td>
-				    <td>
-				        <span class="badge rounded-pill bg-secondary" th:text="${song['SINGLE_NUMBER']} + 'th'"></span>
-				    </td>
-				    
-				    <td class="fw-bold">
-				        <a th:href="@{/songs/detail(id=${song['ID']})}" 
-				           th:text="${song['TITLE']}" 
-				           class="text-decoration-none text-dark link-hover">
-				        </a>
-				    </td>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="fw-bold"><span class="sakura-title">🌸</span> 櫻坂46 楽曲一覧</h1>
+        <a href="/" class="btn btn-outline-primary shadow-sm">
+            <i class="bi bi-people-fill"></i> メンバー一覧
+        </a>
+    </div>
 
-				    <td>
-				        <span class="center-badge" th:text="${song['CENTER_NAME']}"></span>
-				    </td>
-				    <td th:text="${song['RELEASE_DATE']}"></td>
-				    
-				    <td class="text-center">
-				        <div class="d-flex gap-2 justify-content-center">
-				            <a th:if="${song['MV_URL']}" 
-				               th:href="${song['MV_URL']}" 
-				               target="_blank" 
-				               class="btn btn-youtube btn-sm px-3">
-				                ▶ MV
-				            </a>
-				            
-				            <a th:href="@{/songs/detail(id=${song['ID']})}" 
-				               class="btn btn-outline-sakura btn-sm px-2">
-				                🌸 フォーメーション
-				            </a>
-				        </div>
-				    </td>
-				</tr>
-           </tbody>
-        </table>
+    <div class="accordion" id="songAccordion">
+        <div th:each="song : ${mainSongs}" class="accordion-item">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" 
+                        data-bs-toggle="collapse" th:data-bs-target="'#collapse' + ${song['ID']}">
+                    <div class="row w-100 align-items-center mt-1">
+                        <div class="col-auto">
+                            <span class="badge rounded-pill bg-secondary">
+                                [[${song['SINGLE_NUMBER']}]]th
+                            </span>
+                        </div>
+                        <div class="col text-start">
+                            <strong class="ms-2" th:text="${song['TITLE']}">楽曲名</strong>
+                        </div>
+                        <div class="col-md-2 d-none d-md-block text-center">
+                            <span class="center-badge" th:if="${song['CENTER_NAME'] != null}" th:text="${song['CENTER_NAME']}"></span>
+                        </div>
+                        <div class="col-md-3 d-none d-lg-block text-muted small text-end">
+                            <i class="bi bi-calendar3"></i> [[${song['RELEASE_DATE']}]]
+                        </div>
+                    </div>
+                </button>
+            </h2>
+            
+            <div th:id="'collapse' + ${song['ID']}" class="accordion-collapse collapse" data-bs-parent="#songAccordion">
+                <div class="accordion-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="bg-sakura-light">
+                                <tr class="small text-muted">
+                                    <th class="ps-4">区分</th>
+                                    <th>タイトル</th>
+                                    <th>センター</th>
+                                    <th class="text-center">YouTube / フォーメーション</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="row : ${allSongs}" th:if="${row['ID'] == song['ID'] or row['PARENT_ID'] == song['ID']}"
+                                    th:classappend="${row['ID'] == song['ID']} ? 'table-info' : ''">
+                                    
+                                    <td class="ps-4">
+                                        <span th:if="${row['ID'] == song['ID']}" class="badge bg-primary shadow-sm">表題曲</span>
+                                        <span th:unless="${row['ID'] == song['ID']}" class="badge bg-light text-dark border">カップリング</span>
+                                    </td>
+
+                                    <td th:classappend="${row['ID'] == song['ID']} ? 'fw-bold' : ''" 
+                                        th:text="${row['TITLE']}"></td>
+
+                                    <td>
+                                        <span class="center-badge" th:if="${row['CENTER_NAME'] != null}" th:text="${row['CENTER_NAME']}"></span>
+                                    </td>
+
+                                    <td class="text-center">
+                                        <div class="d-flex gap-2 justify-content-center">
+                                            <a th:if="${row['MV_URL'] != null && row['MV_URL'] != ''}" 
+                                               th:href="${row['MV_URL']}" 
+                                               target="_blank" 
+                                               class="btn btn-youtube px-3">
+                                                <i class="bi bi-youtube"></i> MV
+                                            </a>
+                                            <a th:href="@{/songs/detail(id=${row['ID']})}" class="btn btn-outline-sakura">🌸 フォーメーション</a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
     <footer class="mt-5 text-center text-muted small">
         <p>© 2026 櫻坂46 Database Project</p>
     </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
