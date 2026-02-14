@@ -42,6 +42,7 @@ String allSql = "SELECT " +
                "  parent_id AS PARENT_ID " +
                "FROM song_list ORDER BY id ASC";
 
+
 List<Map<String, Object>> mainSongs = jdbcTemplate.queryForList(mainSql);
 List<Map<String, Object>> allSongs = jdbcTemplate.queryForList(allSql);
 
