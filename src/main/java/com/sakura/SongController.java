@@ -46,6 +46,7 @@ String allSql = "SELECT " +
 List<Map<String, Object>> mainSongs = jdbcTemplate.queryForList(mainSql);
 List<Map<String, Object>> allSongs = jdbcTemplate.queryForList(allSql);
 
+
 model.addAttribute("mainSongs", mainSongs);
 model.addAttribute("allSongs", allSongs);
         return "song_list"; // これから作るhtmlファイル名
